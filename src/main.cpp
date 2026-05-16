@@ -37,10 +37,8 @@
 
 #define SERVO_PIN GPIO_NUM_17
 
-static const gpio_num_t KEYPAD_ROW_PINS[4] = {GPIO_NUM_32, GPIO_NUM_33,
-                                              GPIO_NUM_25, GPIO_NUM_26};
-static const gpio_num_t KEYPAD_COL_PINS[4] = {GPIO_NUM_27, GPIO_NUM_14,
-                                              GPIO_NUM_12, GPIO_NUM_13};
+static const uint8_t KEYPAD_ROW_PINS[4] = {32, 33, 25, 26};
+static const uint8_t KEYPAD_COL_PINS[4] = {27, 14, 12, 13};
 
 #define BUZZER_PIN GPIO_NUM_15
 
@@ -56,7 +54,7 @@ static const gpio_num_t KEYPAD_COL_PINS[4] = {GPIO_NUM_27, GPIO_NUM_14,
 #define WIFI_PASS "Bon:123456"
 
 /* ================= Firebase Configuration ================= */
-#define FIREBASE_URL "https://iot-smart-home-78a98-default-rtdb.firebaseio.com" 
+#define FIREBASE_URL "https://iot-smart-home-78a98-default-rtdb.firebaseio.com"
 
 /* ================= Globals ================= */
 static const char *TAG_MAIN = "MAIN";
@@ -166,7 +164,7 @@ extern "C" void app_main() {
   auto *accessTask = new AccessTask(rfid, keypad, servo, storage);
 
   sensorTask->start();
-  cloudTask->start();
+  // cloudTask->start();
   alarmTask->start();
   accessTask->start();
 

@@ -25,8 +25,8 @@ static const log_tag_config_t tag_levels[] = {
     {"*", ESP_LOG_WARN}, /* Global default (Ẩn rác hệ thống IDF) */
 
     /* Ứng dụng chính (Để INFO để theo dõi trạng thái chung) */
-    {"MAIN", ESP_LOG_INFO},
-    {"ALARM", ESP_LOG_INFO},
+    {"MAIN", ESP_LOG_DEBUG},
+    {"ALARM", ESP_LOG_DEBUG},
     {"CONTROL", ESP_LOG_INFO},
     {"ACCESS", ESP_LOG_INFO},
     {"NVS", ESP_LOG_INFO},
@@ -45,9 +45,10 @@ static const log_tag_config_t tag_levels[] = {
     {"DHT11", ESP_LOG_WARN},
     {"MQ2", ESP_LOG_DEBUG},
     {"KEYPAD", ESP_LOG_WARN},
+    {"KEYPAD_HW", ESP_LOG_DEBUG},
     {"SERVO", ESP_LOG_WARN},
     {"SENSOR", ESP_LOG_DEBUG}, /* SensorTask */
-    {"RFID", ESP_LOG_INFO},
+    {"RFID", ESP_LOG_DEBUG},
 };
 
 #define TAG_LEVELS_COUNT (sizeof(tag_levels) / sizeof(tag_levels[0]))

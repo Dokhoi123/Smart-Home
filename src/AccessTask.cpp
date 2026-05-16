@@ -90,13 +90,20 @@ void AccessTask::handleIdle() {
     }
   }
 
-  /* --- Keypad: '#' bắt đầu nhập PIN --- */
+  /* --- Keypad: Bấm số bất kỳ để bắt đầu nhập PIN --- */
   char key = _keypad.getKey();
-  if (key == '#') {
-    ESP_LOGI(TAG, "PIN entry mode started.");
-    _pinBuffer.clear();
-    _pinEntryStart = xTaskGetTickCount();
-    _state = ACCESS_ENTER_PIN;
+  if (key != '\0') {
+    if (key >= '0' && key <= '9') {
+      ESP_LOGI(TAG, "PIN entry mode started.");
+      _pinBuffer.clear();
+      _pinBuffer += key;
+      _pinEntryStart = xTaskGetTickCount();
+      _state = ACCESS_ENTER_PIN;
+    } else {
+      ESP_LOGI(TAG,
+               "Key '%c' ignored in IDLE state. Press a digit to enter PIN.",
+               key);
+    }
   }
 }
 
@@ -112,25 +119,27 @@ void AccessTask::handleEnterPin() {
   if (key == '\0')
     return;
 
-  if (key == '#') {
-    /* Xác nhận PIN */
-    ESP_LOGI(TAG, "PIN submitted: %s", _pinBuffer.c_str());
-
-    if (isPINValid(_pinBuffer)) {
-      _state = ACCESS_GRANTED;
-    } else {
-      ESP_LOGW(TAG, "Wrong PIN!");
-      _state = ACCESS_DENIED;
-    }
-
-  } else if (key == '*') {
-    /* Xóa PIN */
+  if (key == '*') {
+    /* Xóa PIN và quay lại chờ */
     _pinBuffer.clear();
-    ESP_LOGI(TAG, "PIN cleared.");
-
-  } else if (_pinBuffer.length() < MAX_PIN_LENGTH) {
+    ESP_LOGI(TAG, "PIN cleared. Returned to IDLE.");
+    _state = ACCESS_IDLE;
+  } else if (key >= '0' && key <= '9') {
+    /* Nhập số */
     _pinBuffer += key;
     ESP_LOGD(TAG, "PIN: %s", _pinBuffer.c_str());
+
+    /* Nếu đủ 4 số thì tự động kiểm tra ngay */
+    if (_pinBuffer.length() == 4) {
+      ESP_LOGI(TAG, "4 digits entered. Verifying PIN: %s", _pinBuffer.c_str());
+
+      if (isPINValid(_pinBuffer)) {
+        _state = ACCESS_GRANTED;
+      } else {
+        ESP_LOGW(TAG, "Wrong PIN!");
+        _state = ACCESS_DENIED;
+      }
+    }
   }
 }
 
